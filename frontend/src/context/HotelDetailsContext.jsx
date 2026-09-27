@@ -23,7 +23,7 @@ function HotelDetailsContext({ children }) {
     function handleChange(e) {
         const label = e.target.name; //special_requests
         const value = e.target.value; //value1
-        if (label == "holder_name" || label == "card_number" || label == "cvv") {
+        if (label == "holder_name" || label == "card_number" || label == "cvv" || label == "expiry_date") {
             setUserBookingData({ ...userBookingData, card_details: { ...userBookingData.card_details, [label]: value } })
         }
         else {
@@ -35,12 +35,13 @@ function HotelDetailsContext({ children }) {
         try {
             const res = await api.post("/bookings", userBookingData);
             if (res.status == 201) {
-                alert("Hotel Booked");
+                alert("Hotel Booked Successfully!");
+                setIsPopUpOpen(false);
             }
         }
         catch (err) {
             console.log(err);
-            alert(err?.response?.data?.message);
+            alert(err?.response?.data?.message || "Booking failed");
         }
     }
     return (

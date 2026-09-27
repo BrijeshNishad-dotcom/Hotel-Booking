@@ -8,17 +8,17 @@ function CustomerReviews() {
             <div id="reviews-container-grid">
                 {
                     reviews.map((review, index) => {
-                        return <div id="review-card" key={index}>
-                            <div id="customer-img">
+                        return <div className="review-card" key={index} id={`review-card-${index}`}>
+                            <div className="customer-img">
                                 <img src={review.image} alt={review.name} />
                             </div>
-                            <div id="customer-role">
+                            <div className="customer-role">
                                 <h4>{review.role}</h4>
                             </div>
-                            <div id="customer-comment">
+                            <div className="customer-comment">
                                 <p>{review.comment}</p>
                             </div>
-                            <div id="customer-name">
+                            <div className="customer-name">
                                 <span>~{review.name}</span>
                             </div>
                         </div>

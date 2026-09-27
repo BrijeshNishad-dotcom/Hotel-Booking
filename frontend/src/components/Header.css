@@ -14,10 +14,25 @@ header {
 
 }
 
-header>h1 {
-    font-size: 28px;
-    font-weight: 700;
-    color: var(--primary);
+.header-logo {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+}
+
+.header-logo img {
+    height: 44px;
+    width: auto;
+    max-width: 180px;
+    object-fit: contain;
+    border-radius: 6px;
+    transition: var(--transition);
+}
+
+.header-logo:hover img {
+    opacity: 0.92;
+    transform: scale(1.02);
 }
 
 header>nav {
@@ -36,24 +51,158 @@ header a {
     text-decoration: none;
     color: black;
     font-size: 20px;
+    outline: none;
+}
+
+header a:focus,
+header a:focus-visible,
+.header-logo:focus,
+.header-logo:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.nav-link {
+    text-decoration: none;
+    color: #1a1a2e;
+    font-size: 20px;
+    font-weight: 500;
+    position: relative;
+    padding: 6px 0;
+    display: inline-flex;
+    align-items: center;
+    background: transparent !important;
+    transition: color 0.2s ease, font-weight 0.2s ease;
+    outline: none !important;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.nav-link:focus,
+.nav-link:focus-visible,
+.nav-link:active,
+header nav a:focus,
+header nav a:focus-visible,
+header nav a:active {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.nav-link:hover {
+    color: var(--primary);
+}
+
+.nav-link.active {
+    color: var(--primary);
+    font-weight: 600;
+    background: transparent !important;
+}
+
+.nav-link::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0%;
+    height: 2.5px;
+    background-color: var(--primary);
+    border-radius: 2px;
+    transition: width 0.2s ease;
+}
+
+.nav-link.active::after {
+    width: 100%;
+}
+
+.mobile-nav-link {
+    text-decoration: none;
+    color: #1a1a2e;
+    font-size: 18px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 0;
+    position: relative;
+    background: transparent !important;
+    outline: none !important;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.2s ease, font-weight 0.2s ease;
+}
+
+.mobile-nav-link:focus,
+.mobile-nav-link:focus-visible,
+.mobile-nav-link:active {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.mobile-nav-link:hover {
+    color: var(--primary);
+}
+
+.mobile-nav-link.active {
+    color: var(--primary);
+    font-weight: 600;
+    background: transparent !important;
+}
+
+.mobile-nav-link::after {
+    content: "";
+    position: absolute;
+    bottom: 0px;
+    left: 0;
+    width: 0%;
+    height: 2.5px;
+    background-color: var(--primary);
+    border-radius: 2px;
+    transition: width 0.2s ease;
+}
+
+.mobile-nav-link.active::after {
+    width: 24px;
 }
 
 header>#btns {
-    width: 10%;
+    min-width: 90px;
 }
 
-header>#btns>button {
-    width: 100%;
-    height: 25px;
-    border-radius: 20px;
-    border: none;
-    background-color: rgb(33, 33, 249);
-    color: white;
+.header-auth-group {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.header-login-btn {
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 8px;
+    border: 1px solid var(--primary);
+    background-color: transparent;
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 600;
     cursor: pointer;
+    transition: var(--transition);
 }
 
-header>#btns>button:hover {
-    background-color: rgb(1, 1, 170);
+.header-login-btn:hover {
+    background-color: #eef2ff;
+}
+
+.header-register-btn {
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 8px;
+    border: none;
+    background-color: var(--primary);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.header-register-btn:hover {
+    background-color: var(--primary-dark);
 }
 
 /* Css for user avatar */
@@ -61,13 +210,13 @@ header>#btns>button:hover {
     width: 100%;
     height: 100%;
     display: flex;
-    justify-content: end;
+    justify-content: flex-end;
     align-items: center;
 }
 
 #avatar {
-    height: 40px;
-    width: 40px;
+    height: 42px;
+    width: 42px;
 }
 
 #avatar>img {
@@ -75,38 +224,56 @@ header>#btns>button:hover {
     width: 100%;
     border-radius: 50%;
     cursor: pointer;
+    object-fit: cover;
+    border: 2px solid var(--primary);
 }
 
 /* After login nav css  */
 #after-login-nav {
     background-color: #fff;
     position: absolute;
-    top: 54px;
-    right: 48px;
-    box-shadow: -2px -2px 2px rgba(0, 0, 0, 0.7);
-    padding: 10px 20px;
+    top: 58px;
+    right: 40px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+    padding: 16px 20px;
+    z-index: 10;
+    border: 1px solid var(--gray-light);
+    min-width: 180px;
 }
 
 #after-login-nav>h4 {
-    font-size: 17px;
-    margin-bottom: 10px;
+    font-size: 15px;
+    margin-bottom: 12px;
     font-weight: 600;
+    color: var(--primary);
+    border-bottom: 1px solid var(--gray-light);
+    padding-bottom: 8px;
 }
 
 #after-login-nav>ul {
     list-style-type: none;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 8px;
     color: #222;
 }
 
 #after-login-nav>ul>li {
     cursor: pointer;
+    font-size: 14px;
+    transition: var(--transition);
+}
+
+#after-login-nav>ul>li:hover {
+    color: var(--primary);
 }
 
 #after-login-nav a {
-    font-size: 16px;
+    font-size: 14px;
+    color: inherit;
+    text-decoration: none;
+    display: block;
 }
 
 #mobile-nav {
@@ -136,13 +303,30 @@ header>#btns>button:hover {
         margin-bottom: 15px;
     }
 
-    &>#mobile-nav-btn>button {
-        width: 30%;
-        background-color: rgb(0, 98, 255);
+    .mobile-auth-group {
+        display: flex;
+        gap: 10px;
+        width: 100%;
+    }
+
+    .mobile-auth-group button {
+        flex: 1;
+        height: 40px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    #mobile-nav-btn button {
+        height: 38px;
+        padding: 0 16px;
+        border-radius: 6px;
+        background-color: var(--primary);
         color: white;
         cursor: pointer;
         border: none;
-        border-radius: 2px;
+        font-weight: 600;
     }
 }
 
@@ -155,8 +339,9 @@ header>#btns>button:hover {
         display: none;
     }
 
-    header>h1 {
-        font-size: 22px;
+    .header-logo img {
+        height: 36px;
+        max-width: 145px;
     }
 
     #mobile-nav {

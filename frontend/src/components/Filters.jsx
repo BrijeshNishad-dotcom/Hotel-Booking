@@ -5,18 +5,27 @@ import { HotelDataProvider } from "../context/HotelsDataContext";
 function Filters() {
     let locations = ["Gangtok", "Srinagar", "Jaipur", "Manali", "Gulmarg", "Shillong"];
     let allCategories = ["Resort", "Luxury", "Cottage", "5-Star", "Budget"];
+    const { rating, destinations, categories, maxPrice, handleCategoryChange, handleLocationChange, handleRatingChange, handlePriceChange } = useContext(HotelDataProvider);
     const currMinPrice = 0;
     const currMaxPrice = 100000;
-    const [currPrice, setCurrPrice] = useState(currMaxPrice / 2);
-    const { rating, destinations, categories, minPrice, maxPrice, handleCategoryChange, handleLocationChange,handleRatingChange,handlePriceChange } = useContext(HotelDataProvider);
+    const [currPrice, setCurrPrice] = useState(maxPrice || currMaxPrice / 2);
+
     return (
         <div className="filters">
             <div className="filter-columns">
                 <h1>Price Range</h1>
-                <input type="range" className="price-range-slider" onChange={(e) => {
-                    setCurrPrice(e.target.value * currMaxPrice / 100)
-                    handlePriceChange(e.target.value * currMaxPrice / 100)
-                }} />
+                <input 
+                    type="range" 
+                    className="price-range-slider" 
+                    min="0"
+                    max="100"
+                    value={(currPrice / currMaxPrice) * 100}
+                    onChange={(e) => {
+                        const calculated = Math.round((e.target.value * currMaxPrice) / 100);
+                        setCurrPrice(calculated);
+                        handlePriceChange(calculated);
+                    }} 
+                />
                 <div className="price-range">
                     <span>₹{currMinPrice}</span>
                     <span>₹{currPrice}</span>

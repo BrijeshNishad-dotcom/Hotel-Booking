@@ -1,39 +1,52 @@
 import { useNavigate } from "react-router-dom";
-import "./HotelCard.css"
+import "./HotelCard.css";
 import { FaLocationDot } from "react-icons/fa6";
-function HotelCard({ data }) {
-    // console.log(data);
+import { IoStarSharp } from "react-icons/io5";
+import { getHotelImageUrl, handleImageError } from "../utils/imageUrl";
+
+function HotelCard({ data, isFeatured: _isFeatured = false }) {
     const navigate = useNavigate();
-    const Image_Base_Url = import.meta.env.VITE_API_BASE_URL;
+
+    const rawImage = (Array.isArray(data?.images) && data.images.length > 0)
+        ? data.images[0]
+        : (data?.image || data?.images || "");
+    const imageUrl = getHotelImageUrl(rawImage);
+
+    const ratingVal = data?.star_rating || data?.rating || 3;
+    const hotelId = data?._id || data?.id;
+
     return (
-        <div id="hotel-card">
+        <div id="hotel-card" className="hotel-card">
             <div id="hotel-image">
-                <img src={Image_Base_Url + data.images[0]} alt={data.name} />
-                <div id="hotel-category">{data.category}</div>
+                <img src={imageUrl} alt={data?.name || "Hotel"} onError={handleImageError} />
+                {data?.category && <div id="hotel-category">{data.category}</div>}
             </div>
             <div id="hotel-data">
                 <div id="hotel-location">
                     <FaLocationDot />
-                    <span>{data.address}</span>
+                    <span>{data?.address || `${data?.city || ""}, ${data?.country || ""}`}</span>
                 </div>
                 <div id="hotel-name">
-                    <span>{data.name}</span>
+                    <span>{data?.name}</span>
                 </div>
                 <div id="hotel-rating">
-                    <span>{data.rating}</span>
+                    <span>
+                        <IoStarSharp style={{ fontSize: "12px", marginRight: "3px" }} />
+                        {ratingVal}
+                    </span>
                 </div>
                 <div id="hotel-price">
-                    <p>₹{data.price}</p>
+                    <p>₹{data?.price}</p>
                     <span>/night</span>
                 </div>
                 <div id="hotel-book-btn">
-                    <button onClick={() => {
-                        navigate(`/hotel/${data._id}`)
+                    <button type="button" onClick={() => {
+                        navigate(`/hotel/${hotelId}`);
                     }}>Book Now</button>
                 </div>
             </div>
         </div>
-    )
+    );
 }
 
 export default HotelCard;

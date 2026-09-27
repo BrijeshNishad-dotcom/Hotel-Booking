@@ -47,24 +47,43 @@
 
 .register-hotel-column>input,
 .register-hotel-column>select {
-    height: 30px;
-    background-color: #f6f7fa;
-    border: 2px solid #e0e0e0;
-    border-radius: 5px;
-    padding: 3px 5px;
+    height: 38px;
+    background-color: #f8f9fa;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 14px;
+    outline: none;
+    transition: var(--transition);
+}
+
+.register-hotel-column>input:focus,
+.register-hotel-column>select:focus {
+    border-color: var(--primary);
+    background-color: #fff;
 }
 
 .register-hotel-column>textarea {
-    background-color: #f6f7fa;
-    border: 2px solid #e0e0e0;
-    border-radius: 5px;
+    background-color: #f8f9fa;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
     min-width: 100%;
     max-width: 100%;
-    padding: 3px 5px;
+    padding: 8px 12px;
+    font-size: 14px;
+    outline: none;
+    transition: var(--transition);
+}
+
+.register-hotel-column>textarea:focus {
+    border-color: var(--primary);
+    background-color: #fff;
 }
 
 .register-hotel-column>label {
     color: var(--heading-color);
+    font-size: 14px;
+    font-weight: 500;
 }
 
 .register-hotel-pet-section {
@@ -118,13 +137,16 @@
 
 .register-hotel-submit-form>button {
     width: 100%;
-    height: 40px;
+    height: 42px;
     background-color: var(--primary);
     color: #fff;
     cursor: pointer;
-    font-size: 17px;
+    font-size: 16px;
+    font-weight: 600;
     border: none;
+    border-radius: 6px;
     margin-top: 10px;
+    transition: var(--transition);
 }
 
 .register-hotel-submit-form>button:hover {
@@ -138,4 +160,163 @@
     .register-hotel-form-section>h2{
         font-size: 20px;
     }
+}
+
+/* Post-Registration Success Card */
+.register-hotel-success-card {
+    background-color: #fff;
+    padding: 40px 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 15px;
+    width: 100%;
+    max-width: 650px;
+    box-shadow: var(--shadow);
+    border-radius: 16px;
+    border-top: 5px solid var(--primary);
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.success-icon-badge {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background-color: #10b981;
+    color: #fff;
+    font-size: 32px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 5px;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.register-hotel-success-card h2 {
+    font-size: 26px;
+    color: var(--heading-color);
+    font-weight: 700;
+    margin: 0;
+}
+
+.success-hotel-name {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--primary);
+    margin: 0;
+}
+
+.success-hotel-desc {
+    color: var(--gray, #6b7280);
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 500px;
+    margin: 0;
+}
+
+.success-actions-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    width: 100%;
+    margin-top: 15px;
+}
+
+.success-btn-add-room {
+    background-color: var(--primary);
+    color: #fff;
+    padding: 12px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.success-btn-add-room:hover {
+    background-color: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+.success-btn-manage-rooms {
+    background-color: #1e293b;
+    color: #fff;
+    padding: 12px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.success-btn-manage-rooms:hover {
+    background-color: #0f172a;
+    transform: translateY(-1px);
+}
+
+.success-btn-dashboard {
+    background-color: transparent;
+    color: var(--heading-color);
+    border: 1px solid #d1d5db;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.success-btn-dashboard:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background-color: #f8fafc;
+}
+
+.success-btn-view-hotel {
+    background-color: transparent;
+    color: var(--gray, #6b7280);
+    border: 1px solid #e2e8f0;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.success-btn-view-hotel:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+.success-register-another {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #f1f5f9;
+    width: 100%;
+}
+
+.success-register-another button {
+    background: none;
+    border: none;
+    color: var(--gray, #64748b);
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: underline;
+    transition: var(--transition);
+}
+
+.success-register-another button:hover {
+    color: var(--primary);
 }

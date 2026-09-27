@@ -1,13 +1,14 @@
 import { useContext, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import "./UpdateHotelDetails.css";
 import api from "../api/api";
 import { UserDataContext } from "../context/UserContext"
+import { getHotelImageUrl, handleImageError } from "../utils/imageUrl";
 
 function UpdateHotelDetails() {
     const { user } = useContext(UserDataContext)
     const [images, setImages] = useState([]);
     const [existingImages,setExistingImages] = useState([]);
-    const Image_Base_Url = import.meta.env.VITE_API_BASE_URL;
     const [data, setData] = useState({
         name: "",
         description: "",
@@ -60,7 +61,7 @@ function UpdateHotelDetails() {
             const res = await api.put(`/hotels/hotel/${data._id}`, formData, {
                 headers: { "Content-Type": "multipart/form-data" }
             });
-            if (res.status == 201) {
+            if (res.status == 200 || res.status == 201) {
                 alert("Hotel Updated Successfully");
             }
         }
@@ -79,8 +80,9 @@ function UpdateHotelDetails() {
     }
 
     function handleRemoveImage(index) {
-        setImages(images.filter((_, ix) => ix != index))
-        setData({ ...data, images: temp })
+        const temp = images.filter((_, ix) => ix != index);
+        setImages(temp);
+        setData({ ...data, images: temp });
     }
 
     function handleRemoveExistingImage(index){
@@ -88,20 +90,41 @@ function UpdateHotelDetails() {
     }
 
     async function getData() {
-        const res = await api.get(`/hotels/user/${user.id}`)
-        console.log(res.data.data);
-        setData(res.data.data);
-        setExistingImages(res?.data?.data?.images);
+        if (!user?.id) return;
+        try {
+            const res = await api.get(`/hotels/user/${user.id}`);
+            if (res?.data?.data) {
+                setData(res.data.data);
+                setExistingImages(res?.data?.data?.images || []);
+            }
+        } catch (err) {
+            console.log(err);
+        }
     }
 
     useEffect(() => {
-        getData();
-    }, [])
+        if (user?.id) {
+            getData();
+        }
+    }, [user])
 
     return (
         <div className="update-hotel-form-container">
             <form className="update-hotel-form" onSubmit={handleSubmit}>
-                <h1>Update Your Hotel</h1>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
+                    <h1>Update Your Hotel</h1>
+                    <Link to="/setup-hotel/manage-rooms" style={{ 
+                        backgroundColor: "var(--primary)", 
+                        color: "#fff", 
+                        padding: "8px 16px", 
+                        borderRadius: "6px", 
+                        textDecoration: "none", 
+                        fontWeight: "600",
+                        fontSize: "14px"
+                    }}>
+                        + Manage / Add Rooms
+                    </Link>
+                </div>
                 <div className="update-hotel-form-section">
                     <h2>Basic Details</h2>
                     <div className="update-hotel-column">
@@ -189,7 +212,7 @@ function UpdateHotelDetails() {
                             {
                                 existingImages.map((image,index)=>{
                                    return <div className="image-preview-container" key={index}>
-                                        <img src={Image_Base_Url+image} alt="" />
+                                        <img src={getHotelImageUrl(image)} alt="" onError={handleImageError} />
                                         <div className="cross-image" onClick={() => handleRemoveExistingImage(index)}>X</div>
                                     </div> 
                                 })

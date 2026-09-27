@@ -29,18 +29,21 @@ async function checkAvailability(req, res) {
     try {
         const { checkIn, checkOut, number_of_guests, roomId } = req.body;
         const roomData = await Room.findById(roomId);
-        if (number_of_guests > roomData.capacity) {
-            return res.status(200).send({ success: true, message: "Room Capacity Is Less", isAvailable: false })
+        if (!roomData) {
+            return res.status(404).send({ success: false, message: "Room Not Found", isAvailable: false });
+        }
+        if (Number(number_of_guests) > roomData.capacity) {
+            return res.status(200).send({ success: true, message: "Room Capacity Is Less", isAvailable: false });
         }
         const allOccupiedBookings = await Booking.countDocuments({
             room_id: roomId,
             status: { $in: ["pending", "confirmed"] },
             check_in_date: { $lt: new Date(checkOut) },
             check_out_date: { $gt: new Date(checkIn) }
-        })
+        });
         let availableRooms = roomData.total_rooms - allOccupiedBookings;
         if (availableRooms <= 0) {
-            return res.status(200).send({ success: true, message: "Room Not Available", isAvailable: false })
+            return res.status(200).send({ success: true, message: "Room Not Available", isAvailable: false });
         }
         res.status(200).send({ success: true, message: "Room Is Available", isAvailable: true });
     }

@@ -43,10 +43,10 @@ function PopularDestinations() {
             <div id="destination-grid">
                 {
                     destinations.map((currDest, index) => {
-                        return <div id="destination-card" onClick={() => {
-                            navigate(`/hotels?hotelname=${currDest.name}`)
+                        return <div className="destination-card" onClick={() => {
+                            navigate(`/hotels?destination=${currDest.name.toLowerCase()}`)
                         }} key={index}>
-                            <img src={currDest.imgUrl} alt="" />
+                            <img src={currDest.imgUrl} alt={currDest.name} />
                             <h2>{currDest.name}</h2>
                         </div>
                     })

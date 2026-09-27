@@ -17,13 +17,21 @@
 }
 
 .my-bookings-filter>select {
-    width: 500px;
-    height: 30px;
-    border: 1px solid #e0e0e0;
+    width: 320px;
+    height: 38px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
     outline: none;
     background-color: #fff;
-    color: black;
+    color: #374151;
+    font-size: 14px;
     font-weight: 500;
+    padding: 6px 12px;
+    transition: var(--transition);
+}
+
+.my-bookings-filter>select:focus {
+    border-color: var(--primary);
 }
 
 .my-bookings-container {
@@ -85,21 +93,40 @@
     color: var(--primary);
     font-weight: 600;
 }
-.my-booking-action-btn{
-    font-size: 16px;
+.my-booking-action-btn {
+    font-size: 14px;
+    font-weight: 500;
     cursor: pointer;
-    padding: 5px 10px;
-    border-radius: 10px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+    transition: var(--transition);
 }
+
 .write-review {
-    background-color: #FFE600;
+    background-color: #fef08a;
+    color: #854d0e;
 }
-.cancel-booking{
-    background-color: #E11D74;
+
+.write-review:hover {
+    background-color: #fde047;
+}
+
+.cancel-booking {
+    background-color: #fee2e2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+}
+
+.cancel-booking:hover {
+    background-color: #ef4444;
     color: #fff;
 }
-.canceled-booking{
-    color: #E11D74;
+
+.canceled-booking {
+    color: #991b1b;
+    font-weight: 600;
+    font-size: 14px;
 }
 
 

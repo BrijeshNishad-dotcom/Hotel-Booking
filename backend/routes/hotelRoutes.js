@@ -8,6 +8,7 @@ router.post("/hotel", authMiddleware, upload.array("images"), registerHotel);
 
 router.put("/hotel/:id", authMiddleware, checkOwnerMiddleware, upload.array("images"), updateHotel);
 router.get("/hotels", getAllHotels);
+router.get("/", getAllHotels);
 router.get("/hotel/:id", getHotel);
 router.get("/user/:userId",getUserHotel)
 module.exports = router;

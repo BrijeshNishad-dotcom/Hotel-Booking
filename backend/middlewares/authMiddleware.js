@@ -1,7 +1,7 @@
 const User = require("../models/User");
 const jwt = require("jsonwebtoken");
 
-const jwt_secret = process.env.JWT_SECRET_KEY;
+const jwt_secret = process.env.JWT_SECRET_KEY || process.env.JWT_SECRET || "hotel_booking_secret_key_2025";
 async function authMiddleware(req, res, next) {
     try {
         const token = req.cookies?.token;

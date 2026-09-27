@@ -1,8 +1,15 @@
-import { useState } from "react";
-import api from "../api/api"
+import { useState, useContext } from "react";
+import { useNavigate } from "react-router-dom";
+import api from "../api/api";
+import { UserDataContext } from "../context/UserContext";
 import "./RegisterHotel.css";
+
 function RegisterHotel() {
+    const navigate = useNavigate();
+    const { user, checkLogin } = useContext(UserDataContext);
     const [images, setImages] = useState([]);
+    const [registeredHotel, setRegisteredHotel] = useState(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const [data, setData] = useState({
         name: "",
         description: "",
@@ -20,6 +27,7 @@ function RegisterHotel() {
         price: "",
         policies: { cancellation: "", pets: false },
     });
+
     function handleChange(e) {
         const label = e.target.name;
         let value;
@@ -35,6 +43,7 @@ function RegisterHotel() {
     async function handleSubmit(e) {
         e.preventDefault();
         try {
+            setIsSubmitting(true);
             const formData = new FormData();
             for (let i in data) {
                 if (i == "policies") { 
@@ -42,7 +51,7 @@ function RegisterHotel() {
                 }
                 else if(i=="images"){
                     for(let image of images){
-                        formData.append("images",image);
+                        formData.append("images", image);
                     }
                 }
                 else {
@@ -53,13 +62,33 @@ function RegisterHotel() {
                 headers: { "Content-Type": "multipart/form-data" }
             });
             if (res.status == 201) {
-                alert("Hotel Registered Successfully");
+                if (checkLogin) {
+                    await checkLogin();
+                }
+                const createdHotel = res.data?.data || {
+                    _id: res.data?.hotelId,
+                    name: data.name
+                };
+                setRegisteredHotel({
+                    _id: createdHotel._id || res.data?.hotelId,
+                    name: data.name,
+                    city: data.city,
+                    address: data.address
+                });
+                alert("Hotel Registered Successfully! You can now add rooms to your hotel.");
             }
         }
         catch (err) {
             alert(err?.response?.data?.message || "Internal Server Error");
             console.log(err);
         }
+        finally {
+            setIsSubmitting(false);
+        }
+    }
+
+    function handleRegisterAnother() {
+        setRegisteredHotel(null);
         setData({
             name: "",
             description: "",
@@ -76,23 +105,75 @@ function RegisterHotel() {
             check_out_time: "",
             price: "",
             policies: { cancellation: "", pets: false },
-        })
-        setImages([])
+        });
+        setImages([]);
     }
 
     function handleImageChange(e) {
-        console.log(e.target.files);
         let currImages = e.target.files;
         const temp = [...images, ...currImages];
         setImages(temp);
-        setData({ ...data, images: temp })
+        setData({ ...data, images: temp });
     }
 
     function handleRemoveImage(index) {
-        const temp = images.filter((_, ix) => ix != index)
-        setImages()
-        setData({ ...data, images: temp })
+        const temp = images.filter((_, ix) => ix != index);
+        setImages(temp);
+        setData({ ...data, images: temp });
+    }
 
+    if (registeredHotel) {
+        return (
+            <div className="register-hotel-form-container">
+                <div className="register-hotel-success-card">
+                    <div className="success-icon-badge">✓</div>
+                    <h2>Hotel Registered Successfully!</h2>
+                    <p className="success-hotel-name">{registeredHotel.name}</p>
+                    <p className="success-hotel-desc">
+                        Your hotel has been registered. Now, add rooms to start accepting guest bookings on Stayvera.
+                    </p>
+                    <div className="success-actions-container">
+                        <button 
+                            className="success-btn-add-room" 
+                            type="button"
+                            onClick={() => navigate("/setup-hotel/manage-rooms", { 
+                                state: { openAddRoom: true, hotelId: registeredHotel._id, hotelName: registeredHotel.name } 
+                            })}
+                        >
+                            + Add Room
+                        </button>
+                        <button 
+                            className="success-btn-manage-rooms" 
+                            type="button"
+                            onClick={() => navigate("/setup-hotel/manage-rooms", { 
+                                state: { hotelId: registeredHotel._id, hotelName: registeredHotel.name } 
+                            })}
+                        >
+                            Manage Rooms
+                        </button>
+                        <button 
+                            className="success-btn-dashboard" 
+                            type="button"
+                            onClick={() => navigate("/setup-hotel")}
+                        >
+                            Hotel Dashboard
+                        </button>
+                        {registeredHotel._id && (
+                            <button 
+                                className="success-btn-view-hotel" 
+                                type="button"
+                                onClick={() => navigate(`/hotel/${registeredHotel._id}`)}
+                            >
+                                View Hotel
+                            </button>
+                        )}
+                    </div>
+                    <div className="success-register-another">
+                        <button type="button" onClick={handleRegisterAnother}>Register Another Hotel</button>
+                    </div>
+                </div>
+            </div>
+        );
     }
 
     return (
@@ -174,8 +255,8 @@ function RegisterHotel() {
                     </div>
                     <div className="register-hotel-pet-section">
                         <input type="checkbox" onChange={(e) => {
-                            setData({ ...data, policies: { ...data.policies, pets: e.target.value } })
-                        }} id="pets-allowed" value={data.policies.pets} />
+                            setData({ ...data, policies: { ...data.policies, pets: e.target.checked } })
+                        }} id="pets-allowed" checked={Boolean(data.policies.pets)} />
                         <label htmlFor="pets-allowed">Pets Allowed</label>
                     </div>
                 </div>

@@ -18,8 +18,10 @@ function HotelsDataContext({ children }) {
             }
         }
         catch (err) {
-            alert(err?.response?.data?.message || "Internal Server Error");
             console.log(err);
+        }
+        finally {
+            setLoading(false);
         }
     }
     useEffect(() => {
@@ -77,8 +79,8 @@ function HotelsDataContext({ children }) {
         setSearchParams(searchParams);
     }
     return (
-        <HotelDataProvider.Provider value={{ hotels, setHotels, page, rating, destinations, categories, minPrice, maxPrice, pagination, handleCategoryChange, handleLocationChange, handleRatingChange, handlePriceChange }}>
-            {loading ? <h1>Loading...</h1> : children}
+        <HotelDataProvider.Provider value={{ hotels, setHotels, page, rating, destinations, categories, minPrice, maxPrice, pagination, checkIn, checkOut, searchParams, setSearchParams, handleCategoryChange, handleLocationChange, handleRatingChange, handlePriceChange }}>
+            {loading ? <div style={{ textAlign: "center", padding: "60px 20px" }}><h2>Loading Hotels...</h2></div> : children}
         </HotelDataProvider.Provider>
     )
 }

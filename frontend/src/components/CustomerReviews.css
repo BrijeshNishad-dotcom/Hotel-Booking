@@ -23,42 +23,63 @@
     margin: auto;
 }
 
+.review-card,
 #review-card {
-    padding: 20px;
-    background: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(10px);
-    border-radius: 15px;
+    padding: 24px;
+    background: #ffffff;
+    border-radius: 12px;
     box-shadow: var(--shadow);
+    border: 1px solid #e5e7eb;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: var(--transition);
 }
 
+.review-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+}
+
+.customer-img,
 #customer-img {
     display: flex;
     justify-content: center;
     align-items: center;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
 }
 
+.customer-img>img,
 #customer-img>img {
-    height: 90px;
-    width: 90px;
+    height: 80px;
+    width: 80px;
     border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #eef2ff;
 }
 
+.customer-role,
 #customer-role {
-    color: var(--heading-color);
-    margin-bottom: 7px;
+    color: #6b7280;
+    margin-bottom: 8px;
     font-weight: 500;
+    font-size: 14px;
 }
 
+.customer-comment,
 #customer-comment {
-    color: var(--para-color);
-    margin-bottom: 7px;
+    color: #374151;
+    margin-bottom: 15px;
+    font-size: 14px;
+    line-height: 1.6;
+    font-style: italic;
 }
 
+.customer-name,
 #customer-name {
     text-align: end;
     font-weight: 600;
-    font-size: 19px;
+    font-size: 16px;
     color: var(--primary);
 }
 

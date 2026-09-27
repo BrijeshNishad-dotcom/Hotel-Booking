@@ -1,15 +1,19 @@
 import "./Footer.css";
-import { Link } from "react-router-dom"
+import { Link } from "react-router-dom";
 import { FaInstagram } from "react-icons/fa6";
 import { FaWhatsapp } from "react-icons/fa";
 import { FaFacebook } from "react-icons/fa";
+import stayveraLogoWhite from "../assets/stayvera-logo-white.png";
+
 function Footer() {
     return (
         <footer>
             <div id="footer-container">
                 <div className="footer-columns">
-                    <h3>Hotel-Booking</h3>
-                    <p>Your trusted hotel booking partner where you can find luxury and comfertable hotels anytime</p>
+                    <div className="footer-logo">
+                        <img src={stayveraLogoWhite} alt="Stayvera - Your Stay, Your Comfort" />
+                    </div>
+                    <p>Your trusted hotel booking partner where you can find luxury and comfortable hotels anytime.</p>
                     <div className="social-links">
                         <Link to="#">
                             <FaInstagram className="social-icon" />
@@ -58,7 +62,7 @@ function Footer() {
                 </div>
             </div>
             <div id="footer-bottom">
-                <p>© 2025 All rights reserved</p>
+                <p>© 2025 Stayvera. All rights reserved.</p>
             </div>
         </footer>
     )

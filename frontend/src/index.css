@@ -32,5 +32,11 @@
 
 body {
     background-color: var(--light);
-    user-select: none;
+    color: var(--heading-color);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+    scroll-behavior: smooth;
 }

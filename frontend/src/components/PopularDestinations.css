@@ -23,30 +23,51 @@
     margin: auto;
 }
 
+.destination-card,
 #destination-card {
     height: 230px;
     overflow: hidden;
     border-radius: 20px;
     cursor: pointer;
     position: relative;
+    box-shadow: var(--shadow);
 }
 
+.destination-card::after,
+#destination-card::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent);
+    pointer-events: none;
+}
+
+.destination-card img,
 #destination-card img {
     height: 100%;
     width: 100%;
+    object-fit: cover;
     transition: all 0.5s ease;
 }
 
+.destination-card:hover img,
 #destination-card img:hover {
-    transform: scale(1.1);
+    transform: scale(1.08);
 }
 
+.destination-card h2,
 #destination-card h2 {
     position: absolute;
-    bottom: 5px;
-    left: 5px;
+    bottom: 14px;
+    left: 16px;
     color: white;
     font-size: 20px;
+    font-weight: 600;
+    z-index: 1;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
 }
 
 @media (width<=850px) {

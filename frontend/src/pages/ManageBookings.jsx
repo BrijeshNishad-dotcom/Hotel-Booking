@@ -1,61 +1,82 @@
 import "./ManageBookings.css";
-import demoBookingsData from "../assets/demo_booking_details";
 import { RxCross2 } from "react-icons/rx";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
 import api from "../api/api";
-import { useContext } from "react";
-import { UserDataContext } from "../context/UserContext"
+import { UserDataContext } from "../context/UserContext";
 
 function ManageBookings() {
-    // console.log(demoBookingsData)
     const [isPopUpOpen, setIsPopUpOpen] = useState(false);
     const [data, setData] = useState([]);
+    const [statusFilter, setStatusFilter] = useState("");
     const { user } = useContext(UserDataContext);
     const [currentBooking, setCurrentBooking] = useState(-1);
+
     function bookingStatusClass(status) {
-        if (status == "confirmed" || status == "success") {
-            return "status-confirmed"
+        if (status === "confirmed" || status === "success") {
+            return "status-confirmed";
         }
-        else if (status == "cancelled") {
-            return "status-cancelled"
+        else if (status === "cancelled") {
+            return "status-cancelled";
         }
-        else if (status == "refunded") {
-            return "status-refunded"
+        else if (status === "refunded") {
+            return "status-refunded";
         }
         else {
-            return "status-pending"
+            return "status-pending";
         }
     }
+
     async function getData() {
+        if (!user?.hotel) return;
         try {
             const res = await api.get(`/bookings/hotel/${user.hotel}`);
-            setData(res?.data?.data);
+            setData(res?.data?.data || []);
         }
         catch (err) {
             console.log(err);
-            alert(err?.response?.data?.message || "Internal Server Error");
         }
     }
-    async function updateBookingStatus(status,id) {
+
+    async function updateBookingStatus(status, id) {
         try {
-            const res = await api.put(`/bookings/${id}`,{status});
-            if(res.status == 200 || res.status == 201){
-                alert("Booking Updated Successfully");
+            const res = await api.put(`/bookings/${id}`, { status });
+            if (res.status === 200 || res.status === 201) {
+                alert(`Booking marked as ${status}`);
+                getData();
+                setIsPopUpOpen(false);
             }
         }
         catch (err) {
             console.log(err);
-            alert(err?.response?.data?.message || "Internal Server Error");
+            alert(err?.response?.data?.message || "Failed to update booking status");
         }
     }
+
     useEffect(() => {
-        getData();
-    }, [])
+        if (user?.hotel) {
+            getData();
+        }
+    }, [user]);
+
+    function formatDate(dateStr) {
+        if (!dateStr) return "N/A";
+        try {
+            return new Date(dateStr).toLocaleDateString();
+        } catch {
+            return dateStr;
+        }
+    }
+
+    const filteredData = statusFilter
+        ? data.filter((b) => b.status === statusFilter)
+        : data;
+
+    const activeBooking = currentBooking >= 0 && data[currentBooking] ? data[currentBooking] : null;
 
     return (
         <>
-            {isPopUpOpen && <div className="manage-bookings-pop-up">
-                <div className="manage-bookings-pop-up-container">
+            {isPopUpOpen && activeBooking && <div className="manage-bookings-pop-up" onClick={() => setIsPopUpOpen(false)}>
+                <div className="manage-bookings-pop-up-container" onClick={(e) => e.stopPropagation()}>
                     <div className="add-room-pop-up-header">
                         <h2>Booking Details</h2>
                         <span className="close-pop-up">
@@ -66,85 +87,93 @@ function ManageBookings() {
                     <div className="manage-booking-grid">
                         <div className="manage-bookings-columns">
                             <span className="manage-booking-column-label">Booking Id</span>
-                            <span className="manage-booking-column-value">{data[currentBooking]._id}</span>
+                            <span className="manage-booking-column-value">{activeBooking._id}</span>
                         </div>
                         <div className="manage-bookings-columns">
                             <span className="manage-booking-column-label">User Id</span>
-                            <span className="manage-booking-column-value">{data[currentBooking]?.user_id?._id}</span>
+                            <span className="manage-booking-column-value">{activeBooking.user_id?._id || "N/A"}</span>
                         </div>
                         <div className="manage-bookings-columns">
                             <span className="manage-booking-column-label">User Name</span>
-                            <span className="manage-booking-column-value">{data[currentBooking]?.user_id?.first_name + " "+data[currentBooking]?.user_id?.last_name}</span>
+                            <span className="manage-booking-column-value">
+                                {(activeBooking.user_id?.first_name || "") + " " + (activeBooking.user_id?.last_name || "")}
+                            </span>
                         </div>
                         <div className="manage-bookings-columns">
                             <span className="manage-booking-column-label">User Email</span>
-                            <span className="manage-booking-column-value">{data[currentBooking]?.user_id?.email}</span>
+                            <span className="manage-booking-column-value">{activeBooking.user_id?.email || "N/A"}</span>
                         </div>
                         <div className="manage-bookings-columns">
                             <span className="manage-booking-column-label">User Phone Number</span>
-                            <span className="manage-booking-column-value">{data[currentBooking]?.user_id?.phone}</span>
+                            <span className="manage-booking-column-value">{activeBooking.user_id?.phone || "N/A"}</span>
                         </div>
                         <div className="manage-bookings-columns">
                             <span className="manage-booking-column-label">Alternate Phone Number</span>
-                            <span className="manage-booking-column-value">{data[currentBooking]?.alternate_phone_number}</span>
+                            <span className="manage-booking-column-value">{activeBooking.alternate_phone_number || "N/A"}</span>
                         </div>
                         <div className="manage-bookings-columns">
                             <span className="manage-booking-column-label">Date Of Birth</span>
-                            <span className="manage-booking-column-value">{
-                                data[currentBooking].user_id?.date_of_birth
-                                }</span>
+                            <span className="manage-booking-column-value">{formatDate(activeBooking.user_id?.date_of_birth)}</span>
                         </div>
                         <div className="manage-bookings-columns">
                             <span className="manage-booking-column-label">Room Name</span>
-                            <span className="manage-booking-column-value">{data[currentBooking]?.room_id?.name}</span>
+                            <span className="manage-booking-column-value">{activeBooking.room_id?.name || "N/A"}</span>
                         </div>
                         <div className="manage-bookings-columns">
                             <span className="manage-booking-column-label">Check In Date</span>
-                            <span className="manage-booking-column-value">{data[currentBooking]?.check_in_date}</span>
+                            <span className="manage-booking-column-value">{formatDate(activeBooking.check_in_date)}</span>
                         </div>
                         <div className="manage-bookings-columns">
                             <span className="manage-booking-column-label">Check Out Date</span>
-                            <span className="manage-booking-column-value">{data[currentBooking].check_out_date}</span>
+                            <span className="manage-booking-column-value">{formatDate(activeBooking.check_out_date)}</span>
                         </div>
                         <div className="manage-bookings-columns">
                             <span className="manage-booking-column-label">Final Amount</span>
-                            <span className="manage-booking-column-value">{data[currentBooking]?.final_amount}</span>
+                            <span className="manage-booking-column-value">₹{activeBooking.final_amount}</span>
                         </div>
                         <div className="manage-bookings-columns">
                             <span className="manage-booking-column-label">Status</span>
-                            <span className="manage-booking-column-value">{data[currentBooking]?.status}</span>
+                            <span className="manage-booking-column-value">
+                                <span className={bookingStatusClass(activeBooking.status)} style={{ display: "inline-block" }}>
+                                    {activeBooking.status}
+                                </span>
+                            </span>
                         </div>
                         <div className="manage-bookings-columns">
                             <span className="manage-booking-column-label">Payment Status</span>
-                            <span className="manage-booking-column-value">{data[currentBooking]?.payment_status}</span>
+                            <span className="manage-booking-column-value">{activeBooking.payment_status}</span>
                         </div>
                         <div className="manage-bookings-columns">
                             <span className="manage-booking-column-label">Payment Method</span>
-                            <span className="manage-booking-column-value">{data[currentBooking]?.payment_method}</span>
+                            <span className="manage-booking-column-value">{activeBooking.payment_method}</span>
                         </div>
                         <div className="manage-bookings-columns">
                             <span className="manage-booking-column-label">Transaction Id</span>
-                            <span className="manage-booking-column-value">{data[currentBooking]?.transaction_id}</span>
+                            <span className="manage-booking-column-value">{activeBooking.transaction_id || "N/A"}</span>
                         </div>
                         <div className="manage-bookings-columns special-requests-column">
                             <span className="manage-booking-column-label">Special Requests</span>
-                            <span className="manage-booking-column-value">{data[currentBooking]?.special_requests}</span>
+                            <span className="manage-booking-column-value">{activeBooking.special_requests || "None"}</span>
                         </div>
-
-
                     </div>
 
                     <div className="manage-bookings-pop-up-footer">
-                        <button className="confirm-booking-btn" onClick={()=>{
-                            updateBookingStatus("confirmed",data[currentBooking]._id)
-                        }}>Confirm Booking</button>
-                        <button className="cancel-booking-btn" onClick={()=>{
-                            updateBookingStatus("cancelled",data[currentBooking]._id)
-                        }}>Cancel Booking</button>
-                        <button className="mark-complete-booking-btn" onClick={()=>{
-                            updateBookingStatus("completed",data[currentBooking]._id)
-                        }}>Mark As Completed</button>
-                        <button onClick={() => setIsPopUpOpen(false)} className="close-btn">Close</button>
+                        {activeBooking.status !== "confirmed" && (
+                            <button className="confirm-booking-btn" type="button" onClick={() => {
+                                updateBookingStatus("confirmed", activeBooking._id);
+                            }}>Confirm Booking</button>
+                        )}
+                        {activeBooking.status !== "cancelled" && (
+                            <button className="cancel-booking-btn" type="button" onClick={() => {
+                                updateBookingStatus("cancelled", activeBooking._id);
+                            }}>Cancel Booking</button>
+                        )}
+                        {activeBooking.status !== "completed" && (
+                            <button className="mark-complete-booking-btn" type="button" onClick={() => {
+                                updateBookingStatus("completed", activeBooking._id);
+                            }}>Mark As Completed</button>
+                        )}
+                        <button onClick={() => setIsPopUpOpen(false)} className="close-btn" type="button">Close</button>
                     </div>
                 </div>
             </div>}
@@ -153,14 +182,13 @@ function ManageBookings() {
                 <div className="manage-bookings-header">
                     <h1>All Bookings</h1>
                     <div className="manage-bookings-filter">
-                        <select>
-                            <option value="">All Status</option>
-                            <option value="">Accepted</option>
-                            <option value="">Confirmed</option>
-                            <option value="">Cancelled</option>
-                            <option value="">Completed</option>
+                        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                            <option value="">All Statuses</option>
+                            <option value="pending">Pending</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="cancelled">Cancelled</option>
+                            <option value="completed">Completed</option>
                         </select>
-                        <input type="date" />
                     </div>
                 </div>
 
@@ -181,29 +209,38 @@ function ManageBookings() {
                         </thead>
                         <tbody>
                             {
-                                data.map((bookingData, index) => {
-                                    return <tr key={index}>
-                                        <td>{bookingData._id.substring(0, 8)}...</td>
-                                        <td>{bookingData?.user_id?.first_name}</td>
-                                        <td>{bookingData?.room_id?.name}</td>
-                                        <td>{bookingData.check_in_date}</td>
-                                        <td>{bookingData.check_out_date}</td>
-                                        <td>{bookingData.final_amount}</td>
-                                        <td><span className={bookingStatusClass(bookingData.status)}>{bookingData.status}</span></td>
-                                        <td><span className={bookingStatusClass(bookingData.payment_status)}>{bookingData.payment_status}</span></td>
-                                        <td><button className="view-booking-btn" onClick={() => {
-                                            setIsPopUpOpen(true);
-                                            setCurrentBooking(index);
-                                        }}>View</button></td>
+                                filteredData.length > 0 ? (
+                                    filteredData.map((bookingData, index) => {
+                                        return <tr key={bookingData._id || index}>
+                                            <td>{bookingData._id ? bookingData._id.substring(0, 8) + "..." : "N/A"}</td>
+                                            <td>{bookingData?.user_id?.first_name || "Guest"}</td>
+                                            <td>{bookingData?.room_id?.name || "Room"}</td>
+                                            <td>{formatDate(bookingData.check_in_date)}</td>
+                                            <td>{formatDate(bookingData.check_out_date)}</td>
+                                            <td>₹{bookingData.final_amount}</td>
+                                            <td><span className={bookingStatusClass(bookingData.status)}>{bookingData.status}</span></td>
+                                            <td><span className={bookingStatusClass(bookingData.payment_status)}>{bookingData.payment_status}</span></td>
+                                            <td><button className="view-booking-btn" type="button" onClick={() => {
+                                                const originalIndex = data.findIndex(b => b._id === bookingData._id);
+                                                setCurrentBooking(originalIndex >= 0 ? originalIndex : index);
+                                                setIsPopUpOpen(true);
+                                            }}>View</button></td>
+                                        </tr>;
+                                    })
+                                ) : (
+                                    <tr>
+                                        <td colSpan="9" style={{ padding: "40px", color: "var(--gray)" }}>
+                                            No bookings found.
+                                        </td>
                                     </tr>
-                                })
+                                )
                             }
                         </tbody>
                     </table>
                 </div>
             </section>
         </>
-    )
+    );
 }
 
-export default ManageBookings
+export default ManageBookings;

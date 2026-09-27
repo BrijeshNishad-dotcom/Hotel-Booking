@@ -4,12 +4,12 @@ const jwt = require("jsonwebtoken");
 const Hotel = require("../models/Hotel");
 
 //getting secret key from env file
-const jwt_secret = process.env.JWT_SECRET_KEY || "secret";
+const jwt_secret = process.env.JWT_SECRET_KEY || process.env.JWT_SECRET || "hotel_booking_secret_key_2025";
 
 async function register(req, res) {
     try {
         const { email, password, first_name, last_name = "", phone, date_of_birth } = req.body;
-        const profile_picture_url = req.file.filename;
+        const profile_picture_url = req.file ? req.file.filename : "";
         if (!email || !password || !first_name || !phone || !date_of_birth) {
             return res.status(400).send({ success: false, message: "Incomplete Data" });
         }
@@ -52,12 +52,15 @@ async function login(req, res) {
             return res.status(404).send({ success: false, message: "Email Or Password Is Invalid" });
         }
         const token = jwt.sign({ userId: userData._id }, jwt_secret, { expiresIn: "7d" });
+        const isProd = process.env.NODE_ENV === "production";
+
         res.cookie("token", token, {
             httpOnly: true,
-            sameSite: process.env.MODE == "production" ? "none" : "lax",
-            secure: process.env.MODE == "production",
+            sameSite: isProd ? "none" : "lax",
+            secure: isProd,
             maxAge: 1000 * 60 * 60 * 24 * 2
-        })
+        });
+
         res.status(200).send({
             success: true,
             message: "Login Successfully",
@@ -79,9 +82,11 @@ async function login(req, res) {
 }
 function logout(req, res) {
     try {
+        const isProd = process.env.NODE_ENV === "production";
         res.cookie("token", "", {
             httpOnly: true,
-            secure: false,
+            sameSite: isProd ? "none" : "lax",
+            secure: isProd,
             expires: new Date(0)
         });
         res.status(200).send({ success: true, message: "Logout Successfully" });
@@ -91,13 +96,13 @@ function logout(req, res) {
         res.status(500).send({ success: false, message: "Internal Server Error" })
     }
 }
-async function getMe(req,res) {
+async function getMe(req, res) {
     try {
         const userData = req.user;
-        let hotel;
-        if(userData.role == "hotel-manager"){
-            const hotelData = await Hotel.findOne({created_by:userData._id});
-            hotel = hotelData._id;
+        let hotel = null;
+        if (userData.role == "hotel-manager") {
+            const hotelData = await Hotel.findOne({ created_by: userData._id }).sort({ createdAt: -1 });
+            hotel = hotelData ? hotelData._id : null;
         }
         res.status(200).send({
             success: true,

@@ -11,7 +11,7 @@ function FeaturedHotels() {
             <div id="hotels-grid">
                 {
                     featuredHotels.map((hotelData, index) => {
-                        return <HotelCard key={index} data={hotelData} />
+                        return <HotelCard key={index} data={hotelData} isFeatured={true} />
                     })
                 }
             </div>

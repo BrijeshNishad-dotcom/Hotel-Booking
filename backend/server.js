@@ -12,17 +12,22 @@ const cors = require("cors");
 const upload = require("./config/upload");
 const cookieParser = require("cookie-parser");
 
+const path = require("path");
+
 connectToDB();
 const app = express();
 
 // using global middlewares
-const allowedOrigins = process.env.FRONTEND_URLS.split(",");
+const allowedOrigins = process.env.FRONTEND_URLS
+    ? process.env.FRONTEND_URLS.split(",").map((url) => url.trim())
+    : ["http://localhost:5173", "http://localhost:5174", "http://localhost:3000", "http://localhost:4400"];
 
 app.use(cors({
     origin: function (origin, callback) {
         if (!origin) return callback(null, true);
 
-        if (allowedOrigins.includes(origin)) {
+        const isLocal = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+        if (allowedOrigins.includes(origin) || isLocal) {
             callback(null, true);
         } else {
             callback(new Error("Not allowed by CORS"));
@@ -35,7 +40,9 @@ app.use(cors({
 app.use(express.json()); // for parsing json data
 app.use(cookieParser()); //for parsing cookies
 
-app.use(express.static("uploads/"))
+const uploadsPath = path.join(__dirname, "uploads");
+app.use("/uploads", express.static(uploadsPath));
+app.use(express.static(uploadsPath));
 
 app.get("/test", (req, res) => {
     res.send("Server is working...");

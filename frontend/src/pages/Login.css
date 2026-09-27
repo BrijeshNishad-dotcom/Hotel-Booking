@@ -1,7 +1,8 @@
 #login-section {
     min-height: calc(100vh - 60px);
     background-image: url("../assets/login-page.png");
-    background-size: 100% 100%;
+    background-size: cover;
+    background-position: center;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -16,23 +17,56 @@
     position: absolute;
     top: 0px;
     left: 0px;
-    background-color: rgba(0, 0, 0, 0.1);
+    background-color: rgba(0, 0, 0, 0.4);
 }
 
 #login-form {
-    background-color: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(20px);
-    padding: 20px;
+    background-color: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    padding: 35px 30px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    box-shadow: var(--shadow);
+    gap: 15px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
     margin: auto;
     width: 100%;
-    max-width: 350px;
-    border-radius: 5px;
+    max-width: 380px;
+    border-radius: var(--border-radius);
+    border: 1px solid rgba(255, 255, 255, 0.25);
     color: #fff;
+    position: relative;
+    z-index: 1;
     animation: fadeIn 0.5s ease;
+}
+
+.auth-logo-header {
+    display: flex;
+    justify-content: center;
+    cursor: pointer;
+    margin-bottom: 5px;
+}
+
+.auth-logo-img {
+    height: 46px;
+    width: auto;
+    max-width: 190px;
+    object-fit: contain;
+    border-radius: 6px;
+    transition: var(--transition);
+}
+
+.auth-logo-header:hover .auth-logo-img {
+    transform: scale(1.02);
+}
+
+.auth-tagline {
+    font-size: 13px;
+    color: #e2e8f0;
+    text-align: center;
+    margin-top: -10px;
+    margin-bottom: 5px;
+    letter-spacing: 0.5px;
 }
 
 .login-input-container {
@@ -43,23 +77,87 @@
 
 #login-form>h1 {
     text-align: center;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 2px;
+    letter-spacing: 0.5px;
 }
 
 .login-input-container>input {
-    border: none;
+    border: 1px solid rgba(255, 255, 255, 0.3);
     outline: none;
-    height: 30px;
-    background-color: var(--light);
-    padding: 5px;
+    height: 42px;
+    background-color: #ffffff;
+    color: #222;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 15px;
+    transition: var(--transition);
+}
+
+.password-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.password-input-wrapper>input {
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    outline: none;
+    height: 42px;
+    width: 100%;
+    background-color: #ffffff;
+    color: #222;
+    padding: 8px 40px 8px 12px;
+    border-radius: 8px;
+    font-size: 15px;
+    transition: var(--transition);
+}
+
+.password-input-wrapper>input:focus,
+.login-input-container>input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(43, 124, 255, 0.35);
+}
+
+.password-toggle-btn {
+    position: absolute;
+    right: 12px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: #6b7280;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    padding: 4px;
+    transition: var(--transition);
+}
+
+.password-toggle-btn:hover {
+    color: var(--primary);
 }
 
 .login-input-container>label {
     color: #fff;
+    font-size: 14px;
+    font-weight: 500;
 }
 
 #login-new-user {
     display: flex;
     gap: 7px;
+    font-size: 14px;
+    align-items: center;
+    justify-content: center;
+}
+
+#login-new-user a {
+    color: #ffe600;
+    text-decoration: underline;
+    font-weight: 500;
 }
 
 #login-btn>button {
@@ -67,11 +165,18 @@
     width: 100%;
     color: #fff;
     border: none;
-    height: 25px;
+    height: 42px;
     cursor: pointer;
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 600;
-    margin-top: 10px;
+    margin-top: 5px;
+    border-radius: 8px;
+    transition: var(--transition);
+}
+
+#login-btn>button:hover {
+    background-color: var(--primary-dark);
+    transform: translateY(-2px);
 }
 
 @keyframes fadeIn {

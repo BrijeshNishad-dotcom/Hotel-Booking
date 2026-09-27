@@ -1,10 +1,21 @@
 const Room = require("../models/Room");
+const Hotel = require("../models/Hotel");
 async function addRoom(req, res) {
     try {
         const data = req.body;
-        const image = req.file.filename;
-        if(typeof data.bed_type == "string"){
-            data.bed_type = JSON.parse(data.bed_type)
+        const image = req.file ? req.file.filename : "";
+        if (typeof data.bed_type == "string") {
+            try {
+                data.bed_type = JSON.parse(data.bed_type);
+            } catch (e) {
+                // keep original if already object or parse failed
+            }
+        }
+        if ((!data.hotel_id || data.hotel_id === "undefined") && req.user?._id) {
+            const userHotel = await Hotel.findOne({ created_by: req.user._id }).sort({ createdAt: -1 });
+            if (userHotel) {
+                data.hotel_id = userHotel._id;
+            }
         }
         const newRoom = new Room({ ...data, image: image });
         await newRoom.save();
@@ -50,6 +61,9 @@ async function deleteRoom(req, res) {
 async function getAllRooms(req, res) {
     try {
         const hotelId = req.params.hotelId;
+        if (!hotelId || hotelId === "undefined") {
+            return res.status(200).send({ success: true, message: "Success", data: [] });
+        }
         const allRooms = await Room.find({ hotel_id: hotelId });
         res.status(200).send({ success: true, message: "Success", data: allRooms });
     }

@@ -2,7 +2,7 @@ import { useContext } from "react"
 import { HotelDetailsDataProvider } from "../../context/HotelDetailsContext"
 
 function StayDetailsSections() {
-    const { userBookingData, setUserBookingData, handleChange } = useContext(HotelDetailsDataProvider)
+    const { userBookingData, handleChange } = useContext(HotelDetailsDataProvider);
     return (
         <div className="pop-up-form">
             <form>

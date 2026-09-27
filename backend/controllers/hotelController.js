@@ -5,17 +5,22 @@ const User = require("../models/User");
 async function registerHotel(req, res) {
     try {
         const data = req.body;
-        const images = req.files.map((file) => file.filename);
+        const images = req.files ? req.files.map((file) => file.filename) : [];
         if (typeof data.policies == "string") {
             data.policies = JSON.parse(data.policies);
         }
         const userData = req.user;
         const newHotel = new Hotel({
-            ...data, images: images, created_by: userData._id
+            ...data, images: images, created_by: userData._id, star_rating: data.star_rating ? Number(data.star_rating) : 3
         })
         await newHotel.save();
         await User.findByIdAndUpdate(userData._id, { role: "hotel-manager" });
-        res.status(201).send({ success: true, message: "Hotel Registered Successfully" });
+        res.status(201).send({ 
+            success: true, 
+            message: "Hotel Registered Successfully",
+            data: newHotel,
+            hotelId: newHotel._id
+        });
     }
     catch (err) {
         console.log(err)
@@ -26,21 +31,24 @@ async function updateHotel(req, res) {
     try {
         const hotelId = req.params.id;
         const data = req.body;
-        const existingImages = Array.isArray(req.body?.existingImages) ? req.body.existingImages : [];
-        const newImages = req?.files?.map((file) => file.filename);
+        const existingImages = Array.isArray(req.body?.existingImages) 
+            ? req.body.existingImages 
+            : (req.body?.existingImages ? [req.body.existingImages] : []);
+        const newImages = req.files ? req.files.map((file) => file.filename) : [];
+        if (typeof data.star_rating != "number") {
+            data.star_rating = Number(data.star_rating) || 3;
+        }
+        // console.log(data)
         const images = [...existingImages, ...newImages];
         if (typeof data.policies == "string") {
             data.policies = JSON.parse(data.policies);
         }
-        if(!(typeof data.star_rating == "number")){
-            data.star_rating = 3;
-        }
         const oldHotel = await Hotel.findById(hotelId);
         if (!oldHotel) {
-            res.status(404).send({ success: false, message: "Hotel Not Found" });
+            return res.status(404).send({ success: false, message: "Hotel Not Found" });
         }
         const newHotel = await Hotel.findByIdAndUpdate(hotelId, { ...data, images: images });
-        res.status(201).send({ success: true, message: "Hotel Updated Successfully" });
+        res.status(200).send({ success: true, message: "Hotel Updated Successfully" });
     }
     catch (err) {
         console.log(err)
@@ -66,15 +74,15 @@ async function getAllHotels(req, res) {
         const query = {};
         if (destination) {
             let filterCity = Array.isArray(destination) ? destination : [destination];
-            query.city = { $in: filterCity };
+            query.city = { $in: filterCity.map(c => new RegExp(`^${c}$`, "i")) };
         }
         if (category) {
             let filterCategory = Array.isArray(category) ? category : [category];
-            query.category = { $in: filterCategory };
+            query.category = { $in: filterCategory.map(c => new RegExp(`^${c}$`, "i")) };
         }
         if (rating) {
             let filterRating = Number(rating);
-            query.rating = { $gte: filterRating }
+            query.star_rating = { $gte: filterRating };
         }
         query.price = { $gte: Number(minPrice), $lte: Number(maxPrice) };
         if (!(checkIn && checkOut && guests)) {
@@ -101,7 +109,7 @@ async function getAllHotels(req, res) {
         for (let hotel of allHotels) {
             const rooms = await Room.find({
                 hotel_id: hotel._id,
-                capacity: { $gte: guests }
+                capacity: { $gte: Number(guests) }
             }).lean();
             for (let room of rooms) {
                 const allBooking = await Booking.countDocuments({
@@ -143,6 +151,9 @@ async function getHotel(req, res) {
     try {
         const hotelId = req.params.id;
         const hotelData = await Hotel.findById(hotelId).lean();
+        if (!hotelData) {
+            return res.status(404).send({ success: false, message: "Hotel Not Found" });
+        }
         const allRooms = await Room.find({ hotel_id: hotelId });
         res.status(200).send({ success: true, message: "Success", data: { ...hotelData, rooms: allRooms } });
     }

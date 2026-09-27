@@ -3,21 +3,21 @@ import { UserDataContext } from "../../context/UserContext";
 import { HotelDetailsDataProvider } from "../../context/HotelDetailsContext";
 function PersonalSection() {
     const { user } = useContext(UserDataContext);
-    const { userBookingData, setUserBookingData, handleChange } = useContext(HotelDetailsDataProvider)
+    const { userBookingData, handleChange } = useContext(HotelDetailsDataProvider);
     return (
         <div className="pop-up-form">
             <form>
                 <div className="form-column">
-                    <label htmlFor="">Name</label>
-                    <input type="text" value={user.name} readOnly />
+                    <label htmlFor="user-name">Name</label>
+                    <input type="text" id="user-name" value={user?.name || ""} readOnly />
                 </div>
                 <div className="form-column">
-                    <label htmlFor="">Email</label>
-                    <input type="email" value={user.email} readOnly />
+                    <label htmlFor="user-email">Email</label>
+                    <input type="email" id="user-email" value={user?.email || ""} readOnly />
                 </div>
                 <div className="form-column">
-                    <label htmlFor="">Phone Number</label>
-                    <input type="number" value={user.phone} readOnly />
+                    <label htmlFor="user-phone">Phone Number</label>
+                    <input type="number" id="user-phone" value={user?.phone || ""} readOnly />
                 </div>
                 <div className="form-column">
                     <label htmlFor="alternate_phone_number">Alternate Phone Number</label>

@@ -9,8 +9,8 @@
 }
 
 .add-room-btn {
-    height: 35px;
-    width: 200px;
+    height: 40px;
+    width: 180px;
 }
 
 .add-room-btn>button {
@@ -20,8 +20,14 @@
     color: #fff;
     cursor: pointer;
     border: none;
-    border-radius: 5px;
-    font-size: 18px;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.add-room-btn>button:hover {
+    background-color: var(--primary-dark);
 }
 
 .manage-rooms-rooms-grid {
@@ -111,25 +117,40 @@
 .add-room-form-columns {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 6px;
+}
+
+.add-room-form-columns>label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #4b5563;
 }
 
 .add-room-form-columns>input {
-    padding: 7px 16px;
+    padding: 8px 12px;
     width: 100%;
-    border-radius: 12px;
-    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    border: 1px solid #d1d5db;
     outline: none;
+    font-size: 14px;
+    transition: var(--transition);
+}
+
+.add-room-form-columns>input:focus,
+.add-room-form-columns>textarea:focus {
+    border-color: var(--primary);
 }
 
 .add-room-form-columns>textarea {
     min-width: 100%;
     max-width: 100%;
-    padding: 7px 16px;
+    padding: 8px 12px;
     width: 100%;
-    border-radius: 12px;
-    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    border: 1px solid #d1d5db;
     outline: none;
+    font-size: 14px;
+    transition: var(--transition);
 }
 
 .add-room-bed {
@@ -139,7 +160,9 @@
 }
 
 .add-room-bed>label {
-    margin-bottom: 10px;
+    margin-bottom: 5px;
+    font-size: 14px;
+    font-weight: 500;
 }
 
 .add-room-pop-up-footer {
@@ -150,19 +173,43 @@
 
 .add-room-pop-up-footer>button {
     width: 40%;
-    height: 30px;
-    min-width: 100px;
+    height: 40px;
+    min-width: 120px;
     border: none;
     color: #fff;
     cursor: pointer;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    transition: var(--transition);
 }
 
 .add-room-pop-up-footer>button:nth-child(1) {
     background-color: var(--primary);
 }
 
+.add-room-pop-up-footer>button:nth-child(1):hover {
+    background-color: var(--primary-dark);
+}
+
+.room-image {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.room-image>img {
+    max-height: 150px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
 .add-room-pop-up-footer>button:nth-child(2) {
-    background-color: var(--gray);
+    background-color: #9ca3af;
+}
+
+.add-room-pop-up-footer>button:nth-child(2):hover {
+    background-color: #6b7280;
 }
 
 @media (width<=850px) {

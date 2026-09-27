@@ -1,3 +1,5 @@
+import hotel1 from "./hotel1.jpg";
+
 const hotels = [
   {
     id: 1,
@@ -11,11 +13,7 @@ const hotels = [
     price: 42000,
     star_rating: 5,
     amenities: { wifi: true, pool: true, ac: true, restaurant: true },
-    images: ["http://localhost:5173/src/assets/hotel1.jpg",
-      "http://localhost:5173/src/assets/hotel1.jpg",
-      "http://localhost:5173/src/assets/hotel1.jpg",
-      "http://localhost:5173/src/assets/hotel1.jpg",
-      "http://localhost:5173/src/assets/hotel1.jpg"],
+    images: [hotel1, hotel1, hotel1, hotel1, hotel1],
     contact_email: "info@tajrishikesh.com",
     contact_phone: "+91 9876543210",
     check_in_time: "14:00",
@@ -36,7 +34,7 @@ const hotels = [
         capacity: 2,
         size_sqft: 350,
         bed_type: { King: 1, Queen: 0, Twin: 0 },
-        image: "http://localhost:5173/src/assets/hotel1.jpg",
+        image: hotel1,
         is_available: true,
         created_at: new Date(),
         updated_at: new Date()
@@ -50,7 +48,7 @@ const hotels = [
         capacity: 3,
         size_sqft: 550,
         bed_type: { King: 1, Queen: 1, Twin: 0 },
-        image: "http://localhost:5173/src/assets/hotel1.jpg",
+        image: hotel1,
         is_available: true,
         created_at: new Date(),
         updated_at: new Date()
@@ -64,7 +62,7 @@ const hotels = [
         capacity: 2,
         size_sqft: 420,
         bed_type: { King: 1, Queen: 0, Twin: 0 },
-        image: "http://localhost:5173/src/assets/hotel1.jpg",
+        image: hotel1,
         is_available: false,
         created_at: new Date(),
         updated_at: new Date()

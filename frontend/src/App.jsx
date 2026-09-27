@@ -15,6 +15,8 @@ import UpdateHotelDetails from "./pages/UpdateHotelDetails";
 import ManageRooms from "./pages/ManageRooms";
 import ManageBookings from "./pages/ManageBookings";
 import Register from "./pages/Register";
+import About from "./pages/About";
+import Contact from "./pages/Contact";
 import HotelsDataContext from "./context/HotelsDataContext";
 
 function App() {
@@ -27,6 +29,8 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
         <Route path="/hotels" element={
           <HotelsDataContext>
             <Hotels />
