@@ -18,23 +18,41 @@ connectToDB();
 const app = express();
 
 // using global middlewares
-const allowedOrigins = process.env.FRONTEND_URLS
-    ? process.env.FRONTEND_URLS.split(",").map((url) => url.trim())
-    : ["http://localhost:5173", "http://localhost:5174", "http://localhost:3000", "http://localhost:4400"];
+const defaultOrigins = [
+    "http://localhost:5173",
+    "http://localhost:5174",
+    "http://localhost:3000",
+    "http://localhost:4400",
+    "https://hotel-booking-mern-frontend-ikco.onrender.com"
+];
 
-app.use(cors({
+const envOrigins = process.env.FRONTEND_URLS
+    ? process.env.FRONTEND_URLS.split(",").map((url) => url.trim().replace(/\/+$/, "")).filter(Boolean)
+    : [];
+
+const allowedOrigins = Array.from(new Set([...defaultOrigins, ...envOrigins]));
+
+const corsOptions = {
     origin: function (origin, callback) {
         if (!origin) return callback(null, true);
 
-        const isLocal = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
-        if (allowedOrigins.includes(origin) || isLocal) {
+        const normalizedOrigin = origin.trim().replace(/\/+$/, "");
+        const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normalizedOrigin);
+
+        if (allowedOrigins.includes(normalizedOrigin) || isLocal) {
             callback(null, true);
         } else {
             callback(new Error("Not allowed by CORS"));
         }
     },
-    credentials: true
-}));
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS", "HEAD"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "Accept", "Origin"],
+    optionsSuccessStatus: 200
+};
+
+app.use(cors(corsOptions));
+app.options(/(.*)/, cors(corsOptions));
 // for allowing request from diffrent server 
 
 app.use(express.json()); // for parsing json data
@@ -56,6 +74,14 @@ app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/hotels", hotelRoutes);
 app.use("/api/v1/room", roomRoutes);
 app.use("/api/v1/bookings", bookingRoutes);
+
+// error handling middleware
+app.use((err, req, res, next) => {
+    if (err.message === "Not allowed by CORS") {
+        return res.status(403).json({ success: false, message: "Not allowed by CORS" });
+    }
+    res.status(500).json({ success: false, message: "Internal Server Error", error: err.message });
+});
 
 const PORT = process.env.PORT || 4400;
 app.listen(PORT, () => {
